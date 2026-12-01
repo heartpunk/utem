@@ -15,6 +15,5 @@ jobs:
       baseline-ref: main
       python-nix-shell: ''
       lean-check-imports: true
-      lean-import-modules: FutamuraCore
       lean-nix-shell: '.'
       lean-check-lint: true

@@ -4,9 +4,9 @@ open Lake DSL
 package utemReborn
 
 require ayxg from git
-  "https://github.com/heartpunk/ayxg.git" @ "c44c5df9e78220457086c16afe042c9f0f89ed17"
+  "https://github.com/heartpunk/ayxg.git" @ "80a59acd2baa84e3bc21f090f29f45c090468cd8"
 require wruh from git
-  "https://github.com/heartpunk/wruh.git" @ "2ed14cf0f89be6c26f79139c6e6c991e3c06d0c9"
+  "https://github.com/heartpunk/wruh.git" @ "3a1a25b69b3da6f37a83b8536e33a1181a08d010"
 
 @[default_target]
 lean_lib UtemReborn where

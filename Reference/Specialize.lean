@@ -1,4 +1,8 @@
-import Reference.Binders
+module
+
+public import Reference.Binders
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv

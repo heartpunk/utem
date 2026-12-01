@@ -1,4 +1,9 @@
-import Reference.Tagged
+module
+
+public import Reference.Tagged
+import Std.Tactic.BVDecide.Normalize.Prop
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv
@@ -68,8 +73,7 @@ theorem mem_emitEdges_iff (cells : Tracked Γ) (table : ContextTable Γ budget)
         keepEdge (table.get current) (source.edgeSemantics.symbolicLabel edge) = true ∧
         makeEdge cells table source current edge = residual := by
   simp only [emitEdges, List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_finRange,
-    true_and]
-  aesop
+    true_and, and_assoc]
 
 theorem compileLabel_guard (facts : Facts Γ) (current target actual : Index budget)
     (label : SymbolicLabel Γ) (ρ : Env Γ) :

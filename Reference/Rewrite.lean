@@ -1,4 +1,8 @@
-import Reference.Facts
+module
+
+public import Reference.Facts
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv

@@ -1,5 +1,9 @@
-import Reference.Transfer
-import FirstFutamura
+module
+
+public import Reference.Transfer
+public import FirstFutamura
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv

@@ -1,1 +1,3 @@
-import Reference.Projector
+module
+
+public import Reference.Projector

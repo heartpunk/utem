@@ -1,10 +1,12 @@
-import FutamuraCore
+module
+
+public import FutamuraCore
 
 namespace Futamura
 
 /-- A step-for-step simulation transports actual infinite silent runs. Classical
 choice is used only in this Prop-valued proof, never in the executable projector. -/
-theorem divergence_of_step_simulation {S T E : Type} {m : System S E} {n : System T E}
+public theorem divergence_of_step_simulation {S T E : Type} {m : System S E} {n : System T E}
     {R : S → T → Prop}
     (step : ∀ {s t}, R s t → ∀ {a s'}, m.Tr s a s' → ∃ t', n.Tr t a t' ∧ R s' t')
     {s t} (related : R s t) (divergent : Diverges m s) : Diverges n t := by
@@ -20,12 +22,12 @@ theorem divergence_of_step_simulation {S T E : Type} {m : System S E} {n : Syste
   intro k
   exact (Classical.choose_spec (advance k (lifted k))).1
 
-structure StrongBisimulation {S T E : Type} (m : System S E) (n : System T E)
+public structure StrongBisimulation {S T E : Type} (m : System S E) (n : System T E)
     (R : S → T → Prop) : Prop where
   forward : ∀ {s t}, R s t → ∀ {a s'}, m.Tr s a s' → ∃ t', n.Tr t a t' ∧ R s' t'
   backward : ∀ {s t}, R s t → ∀ {a t'}, n.Tr t a t' → ∃ s', m.Tr s a s' ∧ R s' t'
 
-theorem StrongBisimulation.weak {S T E : Type} {m : System S E} {n : System T E}
+public theorem StrongBisimulation.weak {S T E : Type} {m : System S E} {n : System T E}
     {R : S → T → Prop} (h : StrongBisimulation m n R) : WeakBisimulation m n R where
   forward := by
     intro s t related a s' step

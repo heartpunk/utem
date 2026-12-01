@@ -1,4 +1,8 @@
-import Reference.Contexts
+module
+
+public import Reference.Contexts
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv

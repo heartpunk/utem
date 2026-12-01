@@ -1,4 +1,8 @@
-import Reference.Graph
+module
+
+public import Reference.Graph
+
+public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv

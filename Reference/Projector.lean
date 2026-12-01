@@ -1,5 +1,9 @@
-import Reference.GraphCorrect
-import Reference.Strong
+module
+
+public import Reference.GraphCorrect
+public import Reference.Strong
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv

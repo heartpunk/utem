@@ -1,4 +1,8 @@
-import Reference.Specialize
+module
+
+public import Reference.Specialize
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv

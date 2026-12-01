@@ -1,5 +1,7 @@
-import Wruh.FreshExtraction
-import FutamuraCore
+module
+
+public import Wruh.FreshExtraction
+public import FutamuraCore
 
 /-!
 First Futamura projector: revised from the Obsidian UTEM contract's shape.
@@ -29,19 +31,19 @@ namespace Futamura.Sketch
 open _root_.Ayxg.QfAbv _root_.Ayxg.LTS.QfAbv
 
 /-- Control remains inside the complete symbolic environment, as in WRUH. -/
-abbrev System (Γ : Ctx) (Edge : Type) :=
+public abbrev System (Γ : Ctx) (Edge : Type) :=
   SymbolicTransitionSystem Unit Γ Edge
 
 /-- Fixed interpretation of observable effects and results, without code or
 runtime initialization. These are part of the chosen representation's semantics. -/
-structure Observations (Γ : Ctx) (Edge Effect Result : Type) where
+public structure Observations (Γ : Ctx) (Edge Effect Result : Type) where
   effect : Config Unit Γ → Edge → Config Unit Γ → Option Effect
   result : Config Unit Γ → Option Result
 
 /-- The code representation and its loading operation are supplied together.
 Both the loader and admissibility guard are finite typed QF_ABV syntax.
 `Code` may itself be the chosen source-indexed code-object type. -/
-structure ProjectionSpec (Code SourceEdge ResidualEdge : Type)
+public structure ProjectionSpec (Code SourceEdge ResidualEdge : Type)
     (Γsrc Γres Γinput : Ctx) where
   Effect : Type
   Result : Type
@@ -52,25 +54,25 @@ structure ProjectionSpec (Code SourceEdge ResidualEdge : Type)
 
 /-- A closed residual AYXG program: transition system plus typed initialization.
 Fixed code/data must be bound in these returned values, not supplied to execution. -/
-structure Residual (Γres Γinput : Ctx) (ResidualEdge : Type) where
+public structure Residual (Γres Γinput : Ctx) (ResidualEdge : Type) where
   system : System Γres ResidualEdge
   entry : StateUpdate Γinput Γres
 
 variable [FPInterpretation]
 variable {Code SourceEdge ResidualEdge : Type} {Γsrc Γres Γinput : Ctx}
 
-def interfaceOf {Γ Γin : Ctx} {E Effect Result : Type}
+@[expose] public def interfaceOf {Γ Γin : Ctx} {E Effect Result : Type}
     (entry : StateUpdate Γin Γ) (observations : Observations Γ E Effect Result) :
     Interface (Config Unit Γ) E (Env Γin) Effect Result where
   entry := fun input => ⟨(), entry.eval input⟩
   observe := observations.effect
   result := observations.result
 
-def sourceSystem (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput)
+@[expose] public def sourceSystem (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput)
     (code : Code) (source : System Γsrc SourceEdge) :=
   viewed source.toLTS (interfaceOf (spec.sourceEntry code) spec.sourceObservations)
 
-def residualSystem (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput)
+@[expose] public def residualSystem (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput)
     (residual : Residual Γres Γinput ResidualEdge) :=
   viewed residual.system.toLTS (interfaceOf residual.entry spec.residualObservations)
 
@@ -78,7 +80,7 @@ def residualSystem (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γr
 witness chosen by the implementation's proof, not a semantic assumption imposed
 on a caller. `Option` adds the explicit terminal sink from `FutamuraCore`.
 Observable labels already include effects and returned results. -/
-structure ProjectionCorrect
+public structure ProjectionCorrect
     (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput)
     (code : Code) (source : System Γsrc SourceEdge)
     (residual : Residual Γres Γinput ResidualEdge)
@@ -97,31 +99,31 @@ structure ProjectionCorrect
       Diverges (residualSystem spec residual) r)
 
 /-- Code and source STS in; a closed residual STS with its entry syntax out. -/
-abbrev Project (Code SourceEdge ResidualEdge : Type) (Γsrc Γres Γinput : Ctx) :=
+public abbrev Project (Code SourceEdge ResidualEdge : Type) (Γsrc Γres Γinput : Ctx) :=
   Code → System Γsrc SourceEdge → Residual Γres Γinput ResidualEdge
 
 /-- The open theorem/construction goal, not an assumed correct projector.
 In particular, all entry/forward/backward/divergence obligations remain visible
 in `ProjectionCorrect`; no claim is made that arbitrary specifications are realizable. -/
-def FirstFutamuraProblem
+@[expose] public def FirstFutamuraProblem
     (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput) : Prop :=
   ∃ project : Project Code SourceEdge ResidualEdge Γsrc Γres Γinput,
     ∀ code source, ∃ R, ProjectionCorrect spec code source (project code source) R
 
 /-- A solution of that problem, packaged for stating the conditional WRUH theorem. -/
-structure FirstProjector
+public structure FirstProjector
     (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput) where
   specialize : Project Code SourceEdge ResidualEdge Γsrc Γres Γinput
   correct : ∀ code source, ∃ R,
     ProjectionCorrect spec code source (specialize code source) R
 
-theorem FirstProjector.solves
+public theorem FirstProjector.solves
     {spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput}
     (p : FirstProjector spec) : FirstFutamuraProblem spec :=
   ⟨p.specialize, p.correct⟩
 
 /-- Assemble the explicit obligations into the canonical AYXG-based relation. -/
-theorem FirstProjector.entry_bisimilar
+public theorem FirstProjector.entry_bisimilar
     {spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput}
     (p : FirstProjector spec) (code : Code) (source : System Γsrc SourceEdge)
     (input : Env Γinput) (allowed : Eval.evalBool input (spec.admissible code) = true) :
@@ -133,7 +135,7 @@ theorem FirstProjector.entry_bisimilar
   exact ⟨R, ⟨h.forward, h.backward, h.divergence⟩, h.entry input allowed⟩
 
 /-- Futamura's result equation, strengthened to include observable effects. -/
-theorem FirstProjector.first_futamura_equation
+public theorem FirstProjector.first_futamura_equation
     {spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput}
     (p : FirstProjector spec) (code : Code) (source : System Γsrc SourceEdge)
     (input : Env Γinput) (allowed : Eval.evalBool input (spec.admissible code) = true)
@@ -148,14 +150,14 @@ theorem FirstProjector.first_futamura_equation
 the same states, typed initialization, and observations. -/
 open Wruh.FreshExtraction
 
-def extractionInterface {Γ : Ctx} {E Input Effect Result : Type}
+@[expose] public def extractionInterface {Γ : Ctx} {E Input Effect Result : Type}
     (view : Interface (Config Unit Γ) E Input Effect Result) :
     Interface (Config Unit Γ) (TaggedSuccessor E Γ) Input Effect Result where
   entry := view.entry
   observe := fun s successor t => view.observe s successor.edge t
   result := view.result
 
-def extractionSpec (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput) :
+@[expose] public def extractionSpec (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput) :
     ProjectionSpec Code (TaggedSuccessor SourceEdge Γsrc) ResidualEdge Γsrc Γres Γinput where
   Effect := spec.Effect
   Result := spec.Result
@@ -167,7 +169,7 @@ def extractionSpec (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γr
   }
   residualObservations := spec.residualObservations
 
-theorem extraction_view_step_iff {Binary E Input Effect Result : Type} {Γ : Ctx}
+public theorem extraction_view_step_iff {Binary E Input Effect Result : Type} {Γ : Ctx}
     (A : Adapter Binary E Γ) (laws : SymexLaws A) (binary : Binary)
     (view : Interface (Config Unit Γ) E Input Effect Result) (s a t) :
     (viewed (extract A binary).toLTS (extractionInterface view)).Tr s a t ↔
@@ -187,7 +189,7 @@ theorem extraction_view_step_iff {Binary E Input Effect Result : Type} {Γ : Ctx
         (ViewedStep.step (view := extractionInterface view) extracted)
     | returned result => exact .returned result
 
-theorem extraction_view_bisimilar {Binary E Input Effect Result : Type} {Γ : Ctx}
+public theorem extraction_view_bisimilar {Binary E Input Effect Result : Type} {Γ : Ctx}
     (A : Adapter Binary E Γ) (laws : SymexLaws A) (binary : Binary)
     (view : Interface (Config Unit Γ) E Input Effect Result) (s) :
     Bisimilar (viewed (extract A binary).toLTS (extractionInterface view))
@@ -197,7 +199,7 @@ theorem extraction_view_bisimilar {Binary E Input Effect Result : Type} {Γ : Ct
 /-- Conditional end-to-end theorem. The new specialization proof is exactly
 `p.correct`; the extraction assumption is exactly the existing `SymexLaws A`.
 The right side uses the adapter's independent reference semantics. -/
-theorem projected_reference_bisimilar {Binary : Type}
+public theorem projected_reference_bisimilar {Binary : Type}
     (A : Adapter Binary SourceEdge Γsrc) (laws : SymexLaws A) (binary : Binary)
     (spec : ProjectionSpec Code SourceEdge ResidualEdge Γsrc Γres Γinput)
     (p : FirstProjector (extractionSpec spec)) (code : Code) (input : Env Γinput)

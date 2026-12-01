@@ -1,2 +1,3 @@
-import FirstFutamura
-import Reference
+module
+
+public import Reference

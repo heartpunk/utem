@@ -1,4 +1,6 @@
-import Ayxg.LTS
+module
+
+public import Ayxg.LTS
 
 /-!
 Semantic core for the AYXG first Futamura projection specification.
@@ -7,6 +9,8 @@ The imported LTS is AYXG's actual declaration, not a replacement.
 No implementation of specialization is assumed or postulated here.
 -/
 namespace Futamura
+
+@[expose] public section
 
 abbrev System (S E : Type) := Ayxg.LTS S (Option E)
 
@@ -242,5 +246,7 @@ theorem Bisimilar.results {S T Effect Result : Type}
     {s : S} {t : T} (h : Bisimilar m n s t) (effects : List Effect) (r : Result) :
     Returns m s effects r ↔ Returns n t effects r :=
   h.traces _
+
+end
 
 end Futamura

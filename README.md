@@ -42,10 +42,10 @@ observable effects/results, and silent-divergence preservation. See the
 ## Dependencies
 
 - IFRL — Shared Nix inputs and toolchain infrastructure.
-- AYXG — Typed STS, QF_ABV syntax and semantics, and patched FloatLib environment.
+- AYXG — Typed STS, QF_ABV syntax and semantics, and the pinned FloatLib dependency.
 - WRUH — `Wruh.FreshExtraction` and `SymexLaws`.
 
-Lean is pinned to **4.34.0**. `flake.lock` pins the Nix dependency graph;
+Lean is pinned to **4.36.0**. `flake.lock` pins the Nix dependency graph;
 `lake-manifest.json` pins the Lean dependencies. WRUH and this package share the
 same AYXG checkout. IFRL supplies Nix infrastructure; it is not a Lean import.
 
@@ -58,8 +58,8 @@ nix develop --command scripts/check
 ```
 
 This builds the library and runs the axiom audit. The AYXG shell supplies the
-matching patched FloatLib source; use this environment rather than a bare Lake
-invocation. The first build needs the Lean dependency caches or sufficient space
+matching Lean toolchain, and Lake checks out the pinned FloatLib commit.
+The first build needs the Lean dependency caches or sufficient space
 to populate them. For remote builds, transfer source and `.git` together, retain
 existing caches, and run the build under the available fleet build reservation.
 

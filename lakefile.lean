@@ -11,3 +11,5 @@ require wruh from git
 @[default_target]
 lean_lib UtemReborn where
   roots := #[`UtemReborn, `FutamuraCore, `FirstFutamura, `Reference]
+  -- Projection is parametric in the caller's floating-point interpretation.
+  leanOptions := #[⟨`weak.linter.concreteInstances, false⟩]

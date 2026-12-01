@@ -1,4 +1,8 @@
-import Reference.Tagged
+module
+
+public import Reference.Tagged
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv

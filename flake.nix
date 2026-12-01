@@ -14,7 +14,7 @@
     devShells = nixpkgs.lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ]
       (system: let pkgs = nixpkgs.legacyPackages.${system}; in {
         default = pkgs.mkShell {
-          # Reuse AYXG's matching Lean toolchain and patched FloatLib source.
+          # Reuse AYXG's matching Lean toolchain and build tools.
           inputsFrom = [ ayxg.devShells.${system}.ci ];
         };
       });

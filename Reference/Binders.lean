@@ -1,4 +1,8 @@
-import Reference.Rewrite
+module
+
+public import Reference.Rewrite
+
+@[expose] public section
 
 namespace Futamura.Reference
 open Ayxg.QfAbv

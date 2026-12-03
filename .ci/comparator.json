@@ -1,0 +1,24 @@
+{
+  "challenge_module": "UtemReborn",
+  "solution_module": "UtemReborn",
+  "theorem_names": [
+    "Futamura.Sketch.FirstProjector.solves",
+    "Futamura.Sketch.FirstProjector.entry_bisimilar",
+    "Futamura.Sketch.FirstProjector.first_futamura_equation",
+    "Futamura.Sketch.extraction_view_step_iff",
+    "Futamura.Sketch.extraction_view_bisimilar",
+    "Futamura.Sketch.projected_reference_bisimilar",
+    "Futamura.Reference.specialize_correct",
+    "Futamura.Reference.specializeUpdate_correct",
+    "Futamura.Reference.graph_forward",
+    "Futamura.Reference.graph_backward",
+    "Futamura.Reference.project_correct",
+    "Futamura.Reference.first_futamura_equation",
+    "Futamura.Reference.projected_wruh_bisimilar"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

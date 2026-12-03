@@ -18,11 +18,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796107684,
-        "narHash": "sha256-jyy2zbNc4qF/BNdyyltBLkAdve1KeH+NcBPdoNckePs=",
+        "lastModified": 1796337989,
+        "narHash": "sha256-R5B6froYWVMdHwhZufZUNaejxOMUwhZuBGF2XMtagIk=",
         "owner": "heartpunk",
         "repo": "ayxg",
-        "rev": "80a59acd2baa84e3bc21f090f29f45c090468cd8",
+        "rev": "ff66170213f131cc21fbe5eb5727c2831688ce7e",
         "type": "github"
       },
       "original": {
@@ -110,11 +110,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796092384,
-        "narHash": "sha256-fQotmJT2kShXTz7ODXAcvcVwGbBv3dGHMXL4ZqG6BuE=",
+        "lastModified": 1796340058,
+        "narHash": "sha256-6vjyhee+BQxMG4Ib9fClIDl94zDdg4Xc1+rWr32rULA=",
         "owner": "heartpunk",
         "repo": "ifrl",
-        "rev": "c1cea549de71e22eb6231361bd532ee004996ac3",
+        "rev": "9706ba575742068658f6225e7dadc820692df02e",
         "type": "github"
       },
       "original": {

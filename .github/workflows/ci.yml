@@ -35,10 +35,9 @@ jobs:
           skipPush: true
       - name: Enable fleet cache reads
         if: github.repository == 'heartpunk/utem' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@0dbf02f40af9651f339b0f862fbfb8807d810943
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@b182bc53fa7875d350cd491e51d93426ebcfd406
         with:
-          client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
-          audience: ${{ vars.ATTIC_TS_AUDIENCE }}
+          read-url: ${{ vars.ATTIC_READ_URL }}
           public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - name: Use HTTPS for public GitHub flake inputs
         run: |
@@ -46,14 +45,25 @@ jobs:
           git config --global --add url.https://github.com/.insteadOf git@github.com:
       - name: Evaluate the pinned environment
         run: nix flake check --no-write-lock-file
-      - name: Build the projector
+      - name: Check out the shared IFRL Bazel profile
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: heartpunk/ifrl
+          ref: 9706ba575742068658f6225e7dadc820692df02e
+          path: .ifrl-ci
+          sparse-checkout: |
+            bazel/buildbuddy.bazelrc
+            ci/bazel-lean.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Run the Lean graph and checks on BuildBuddy
+        env:
+          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+          TRUSTED_BUILD: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           mkdir -p "$RUNNER_TEMP/fleet-roots"
-          nix develop --profile "$RUNNER_TEMP/fleet-roots/default" --no-write-lock-file --command bash -euo pipefail -c '
-            lake exe cache get
-            lake build UtemReborn
-            git diff --exit-code -- lake-manifest.json
-          '
+          nix develop --profile "$RUNNER_TEMP/fleet-roots/default" --no-write-lock-file --command \
+            bash .ifrl-ci/ci/bazel-lean.sh //...
       - name: Publish Nix closures
         if: github.repository == 'heartpunk/utem' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
         uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@0dbf02f40af9651f339b0f862fbfb8807d810943

@@ -43,7 +43,7 @@ observable effects/results, and silent-divergence preservation. See the
 - WRUH — `Wruh.FreshExtraction` and `SymexLaws`.
 
 Lean is pinned to **4.36.0**. `flake.lock` pins the Nix dependency graph;
-`lake-manifest.json` pins the Lean dependencies. WRUH and this package share the
+`MODULE.bazel` pins the Bazel Lean dependencies. WRUH and this package share the
 same AYXG checkout. IFRL supplies Nix infrastructure; it is not a Lean import.
 
 ## Check
@@ -54,15 +54,11 @@ From the repository root:
 nix develop --command scripts/check
 ```
 
-This builds the library. The AYXG shell supplies the matching Lean toolchain,
-and Lake checks out the pinned FloatLib commit.
-The first build needs the Lean dependency caches or sufficient space
-to populate them. For remote builds, transfer source and `.git` together, retain
-existing caches, and run the build under the available fleet build reservation.
+Bazel builds the library. CI runs the projector graph, Shake, and lint on BuildBuddy.
 
 The main-branch Cachix workflow also builds this development shell and publishes its store paths to the `utem` cache.
 
-The normal package command above passed on NixOS on 2026-10-17 using the
+The earlier package check passed on NixOS on 2026-10-17 using the
 pinned dependencies and their caches. See the [package build and axiom log](evidence/2026-10-17/package-check.log)
 and [source hashes and resource measurements](evidence/2026-10-17/package-build-metadata.txt).
 The original full-sketch check is also retained in

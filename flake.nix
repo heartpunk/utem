@@ -16,6 +16,7 @@
         default = pkgs.mkShell {
           # Reuse AYXG's matching Lean toolchain and build tools.
           inputsFrom = [ ayxg.devShells.${system}.ci ];
+          packages = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.bubblewrap ];
         };
       });
   };

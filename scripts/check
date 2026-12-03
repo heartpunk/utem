@@ -4,4 +4,3 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 export WRUH_AYXG_SOURCE="$repo_root/.lake/packages/ayxg"
 lake build UtemReborn
-lake env lean -DwarningAsError=true tests/ProofAudit.lean

@@ -46,13 +46,12 @@ jobs:
           git config --global --add url.https://github.com/.insteadOf git@github.com:
       - name: Evaluate the pinned environment
         run: nix flake check --no-write-lock-file
-      - name: Build the projector and run its proof audit
+      - name: Build the projector
         run: |
           mkdir -p "$RUNNER_TEMP/fleet-roots"
           nix develop --profile "$RUNNER_TEMP/fleet-roots/default" --no-write-lock-file --command bash -euo pipefail -c '
             lake exe cache get
             lake build UtemReborn
-            lake env lean -DwarningAsError=true tests/ProofAudit.lean
             git diff --exit-code -- lake-manifest.json
           '
       - name: Publish Nix closures

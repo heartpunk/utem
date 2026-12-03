@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   baselines:
-    uses: heartpunk/ifrl/.github/workflows/suite-baselines.yml@848b03816b7c0ca51512c5aa4e4944c1c489d52d
+    uses: heartpunk/ifrl/.github/workflows/suite-baselines.yml@main
     with:
       baseline-ref: main
       python-nix-shell: ''

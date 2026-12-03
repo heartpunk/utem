@@ -35,9 +35,6 @@ observable effects/results, and silent-divergence preservation. See the
   observable result equation, and WRUH composition.
 - [`FutamuraCore.lean`](FutamuraCore.lean): observation interface and
   divergence-preserving weak bisimulation over AYXG's LTS.
-- [`tests/ProofAudit.lean`](tests/ProofAudit.lean): prints theorem types and axiom
-  dependencies. The checked conditional theorems use only `propext`,
-  `Classical.choice`, and `Quot.sound`.
 
 ## Dependencies
 
@@ -57,8 +54,8 @@ From the repository root:
 nix develop --command scripts/check
 ```
 
-This builds the library and runs the axiom audit. The AYXG shell supplies the
-matching Lean toolchain, and Lake checks out the pinned FloatLib commit.
+This builds the library. The AYXG shell supplies the matching Lean toolchain,
+and Lake checks out the pinned FloatLib commit.
 The first build needs the Lean dependency caches or sufficient space
 to populate them. For remote builds, transfer source and `.git` together, retain
 existing caches, and run the build under the available fleet build reservation.

@@ -151,11 +151,10 @@ an already-proved theorem of that paper.
 ## Build evidence
 
 The original source manifest and logs are in `evidence/2026-10-17/`.
-The repository build entry point is `scripts/check`. The build uses the
-local Mac sources, including `.git` metadata for repository snapshots. All AYXG
-and WRUH modules in this sketch's import closure are checked from those sources;
-FloatLib and Mathlib use the cached dependencies. `ProofAudit.lean` prints the
-axioms of the new conditional theorems.
+The recorded build used local Mac sources, including `.git` metadata for
+repository snapshots. It checked all AYXG and WRUH modules in the sketch's import
+closure from those sources and used cached FloatLib and Mathlib dependencies.
+The recording also includes the axiom output for the conditional theorems.
 
 The checked graph is:
 

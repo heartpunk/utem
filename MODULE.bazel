@@ -1,0 +1,26 @@
+module(
+    name = "utem",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "ayxg", version = "0.1.0")
+bazel_dep(name = "ifrl", version = "0.1.0")
+bazel_dep(name = "wruh", version = "0.1.0")
+
+git_override(
+    module_name = "ifrl",
+    commit = "6bf398e37aa0c082fe7a981fe1a1419564ef4c15",
+    remote = "https://github.com/heartpunk/ifrl.git",
+)
+
+git_override(
+    module_name = "ayxg",
+    commit = "ff66170213f131cc21fbe5eb5727c2831688ce7e",
+    remote = "https://github.com/heartpunk/ayxg.git",
+)
+
+git_override(
+    module_name = "wruh",
+    commit = "a766905f9a84d157b4453acd4065dfae8498a23c",
+    remote = "https://github.com/heartpunk/wruh.git",
+)

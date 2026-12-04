@@ -1,0 +1,93 @@
+# Module graph from RewindVM run 03f9e21a483fa8da.
+
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
+
+lean_module(
+    name = "FirstFutamura",
+    package_name = "utemReborn",
+    src = "FirstFutamura.lean",
+    external = True,
+    module_name = "FirstFutamura",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//:FutamuraCore",
+        "@wruh//Wruh:FreshExtraction",
+    ],
+)
+
+lean_module(
+    name = "FutamuraCore",
+    package_name = "utemReborn",
+    src = "FutamuraCore.lean",
+    module_name = "FutamuraCore",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "@ayxg//Ayxg:LTS",
+    ],
+)
+
+lean_module(
+    name = "Reference",
+    package_name = "utemReborn",
+    src = "Reference.lean",
+    external = True,
+    module_name = "Reference",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Projector",
+    ],
+)
+
+lean_module(
+    name = "UtemReborn",
+    package_name = "utemReborn",
+    src = "UtemReborn.lean",
+    external = True,
+    module_name = "UtemReborn",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//:Reference",
+    ],
+)
+
+_PROJECTOR_ROOTS = [
+    "UtemReborn",
+    "FutamuraCore",
+    "FirstFutamura",
+    "Reference",
+]
+
+lean_check_test(
+    name = "shake_test",
+    src = "@ifrl//bazel/lean:LeanChecks.lean",
+    check_args = ["shake"] + _PROJECTOR_ROOTS,
+    deps = [":" + root for root in _PROJECTOR_ROOTS],
+)
+
+lean_check_test(
+    name = "lean_lint_test",
+    src = "@ifrl//bazel/lean:LeanChecks.lean",
+    check_args = ["lint"] + _PROJECTOR_ROOTS,
+    deps = [":" + root for root in _PROJECTOR_ROOTS],
+)

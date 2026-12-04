@@ -1,0 +1,191 @@
+# Module graph from RewindVM run 03f9e21a483fa8da.
+
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+
+lean_module(
+    name = "Binders",
+    package_name = "utemReborn",
+    src = "Binders.lean",
+    external = True,
+    module_name = "Reference.Binders",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Rewrite",
+    ],
+)
+
+lean_module(
+    name = "Contexts",
+    package_name = "utemReborn",
+    src = "Contexts.lean",
+    external = True,
+    module_name = "Reference.Contexts",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//:FirstFutamura",
+        "//Reference:Transfer",
+    ],
+)
+
+lean_module(
+    name = "Facts",
+    package_name = "utemReborn",
+    src = "Facts.lean",
+    external = True,
+    module_name = "Reference.Facts",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "@ayxg//Ayxg/QfAbv:Update",
+    ],
+)
+
+lean_module(
+    name = "Graph",
+    package_name = "utemReborn",
+    src = "Graph.lean",
+    external = True,
+    module_name = "Reference.Graph",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Tagged",
+    ],
+)
+
+lean_module(
+    name = "GraphCorrect",
+    package_name = "utemReborn",
+    src = "GraphCorrect.lean",
+    external = True,
+    module_name = "Reference.GraphCorrect",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Graph",
+    ],
+)
+
+lean_module(
+    name = "Projector",
+    package_name = "utemReborn",
+    src = "Projector.lean",
+    external = True,
+    module_name = "Reference.Projector",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:GraphCorrect",
+        "//Reference:Strong",
+    ],
+)
+
+lean_module(
+    name = "Rewrite",
+    package_name = "utemReborn",
+    src = "Rewrite.lean",
+    external = True,
+    module_name = "Reference.Rewrite",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Facts",
+    ],
+)
+
+lean_module(
+    name = "Specialize",
+    package_name = "utemReborn",
+    src = "Specialize.lean",
+    external = True,
+    module_name = "Reference.Specialize",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Binders",
+    ],
+)
+
+lean_module(
+    name = "Strong",
+    package_name = "utemReborn",
+    src = "Strong.lean",
+    module_name = "Reference.Strong",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//:FutamuraCore",
+    ],
+)
+
+lean_module(
+    name = "Tagged",
+    package_name = "utemReborn",
+    src = "Tagged.lean",
+    external = True,
+    module_name = "Reference.Tagged",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Contexts",
+    ],
+)
+
+lean_module(
+    name = "Transfer",
+    package_name = "utemReborn",
+    src = "Transfer.lean",
+    external = True,
+    module_name = "Reference.Transfer",
+    options = {"weak.linter.concreteInstances": False},
+    transitive_imports = True,
+    visibility = [
+        "//visibility:public",
+    ],
+    worker = True,
+    deps = [
+        "//Reference:Specialize",
+    ],
+)

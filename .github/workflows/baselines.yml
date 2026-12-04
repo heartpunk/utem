@@ -14,7 +14,4 @@ jobs:
     with:
       baseline-ref: main
       python-nix-shell: ''
-      lean-check-imports: true
-      lean-nix-shell: '.'
-      lean-check-lint: true
-      lean-check-comparator: true
+      lean-nix-shell: ''

@@ -55,7 +55,6 @@ jobs:
           sparse-checkout: |
             bazel/buildbuddy.bazelrc
             ci/bazel-lean.sh
-            ci/lean-comparator.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Run the Lean graph and checks on BuildBuddy
@@ -66,6 +65,41 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fleet-roots"
           nix develop --profile "$RUNNER_TEMP/fleet-roots/default" --no-write-lock-file --command \
             bash .ifrl-ci/ci/bazel-lean.sh //...
+      - name: Publish Nix closures
+        if: github.repository == 'heartpunk/utem' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@0dbf02f40af9651f339b0f862fbfb8807d810943
+        with:
+          roots-directory: ${{ runner.temp }}/fleet-roots
+          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
+          cachix-name: utem
+          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+  comparator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v31
+        with:
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            accept-flake-config = true
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: utem
+          extraPullNames: ifrl,ayxg
+          skipPush: true
+      - name: Check out the shared IFRL Comparator runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: heartpunk/ifrl
+          ref: 6bf398e37aa0c082fe7a981fe1a1419564ef4c15
+          path: .ifrl-ci
+          sparse-checkout: ci/lean-comparator.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Check out the trusted Comparator reference
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,11 +134,3 @@ jobs:
           name: lean-comparator-${{ github.run_id }}-${{ github.run_attempt }}
           path: ci-reports/lean/comparator.log
           retention-days: 90
-      - name: Publish Nix closures
-        if: github.repository == 'heartpunk/utem' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@0dbf02f40af9651f339b0f862fbfb8807d810943
-        with:
-          roots-directory: ${{ runner.temp }}/fleet-roots
-          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
-          cachix-name: utem
-          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}

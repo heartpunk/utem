@@ -54,6 +54,7 @@ jobs:
           sparse-checkout: |
             bazel/buildbuddy.bazelrc
             ci/bazel-lean.sh
+            ci/lean-comparator.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Run the Lean graph and checks on BuildBuddy
@@ -64,6 +65,40 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fleet-roots"
           nix develop --profile "$RUNNER_TEMP/fleet-roots/default" --no-write-lock-file --command \
             bash .ifrl-ci/ci/bazel-lean.sh //...
+      - name: Check out the trusted Comparator reference
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          path: .ifrl-comparator-reference
+          persist-credentials: false
+      - name: Prepare Ubuntu Bubblewrap for Lean Comparator
+        run: |
+          if ! test -x /usr/bin/bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          if ! /usr/bin/bwrap --unshare-user --uid 0 --gid 0 --ro-bind / / -- /bin/true; then
+            sudo apt-get update
+            sudo apt-get install -y apparmor-profiles
+            sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+            /usr/bin/bwrap --unshare-user --uid 0 --gid 0 --ro-bind / / -- /bin/true
+          fi
+      - name: Check proofs with Lean Comparator
+        shell: bash
+        env:
+          COMPARATOR_BWRAP: /usr/bin/bwrap
+          NIX_SHELL: '.'
+          TRUSTED_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mkdir -p ci-reports/lean
+          bash .ifrl-ci/ci/lean-comparator.sh 2>&1 | tee ci-reports/lean/comparator.log
+      - name: Preserve the Lean Comparator report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lean-comparator-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-reports/lean/comparator.log
+          retention-days: 90
       - name: Publish Nix closures
         if: github.repository == 'heartpunk/utem' && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
         uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@0dbf02f40af9651f339b0f862fbfb8807d810943

@@ -70,11 +70,3 @@ The original full-sketch check is also retained in
 [full package build and axiom audit](evidence/2026-10-17/reference/package-check.log)
 also passed. Its proof scope, accepted performance limitations and completed
 review reports are in the [implementation guide](docs/reference-implementation.md).
-
-### Native WRUH CAR input
-
-Import `Reference.NativeCar` and call
-`Futamura.Reference.NativeCar.foldSelected` with a CAR path, a predicate on
-shard ranges, and a callback. Each callback receives the shard's range and
-image identity, typed expression roots, instruction outcomes, and explicit
-unmodeled sites. The reader uses AYXG's native Lean codec and streams shards.

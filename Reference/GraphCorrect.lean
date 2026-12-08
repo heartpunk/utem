@@ -15,7 +15,7 @@ theorem graph_forward (cells : Tracked Γ) (table : ContextTable Γ budget)
     {edge : E} (step : source.toLTS.Tr s edge t) :
     ∃ residual r', (compiledSystem cells table source).toLTS.Tr r residual r' ∧
       residual.origin = edge ∧ StateRel table t r' := by
-  rcases related with ⟨current, he, hf⟩
+  rcases related with ⟨current, he, hf, active⟩
   rcases (source_step_iff source s t edge).mp step with ⟨member, enabled, updated⟩
   let label := source.edgeSemantics.symbolicLabel edge
   let target := nextContext cells table current label
@@ -25,7 +25,7 @@ theorem graph_forward (cells : Tracked Γ) (table : ContextTable Γ budget)
   · apply (source_step_iff (compiledSystem cells table source) r r' residual).mpr
     refine ⟨?_, ?_, ?_⟩
     · exact (mem_emitEdges_iff cells table source residual).mpr
-        ⟨current, edge, member, keepEdge_of_enabled _ _ _ hf enabled, rfl⟩
+        ⟨current, edge, active, member, keepEdge_of_enabled _ _ _ hf enabled, rfl⟩
     · change Eval.eval r.env (compileLabel (table.get current) current target label).guard = true
       rw [he]
       apply (compileLabel_guard _ _ _ _ _ _).mpr
@@ -35,7 +35,7 @@ theorem graph_forward (cells : Tracked Γ) (table : ContextTable Γ budget)
     · change (compileLabel (table.get current) current target label).update.eval r.env =
         tagged target t.env
       rw [he, compileLabel_update _ _ _ _ _ _ hf, updated]
-  · refine ⟨target, rfl, ?_⟩
+  · refine ⟨target, rfl, ?_, (chooseTarget table _).property.1⟩
     rw [← updated]
     exact nextContext_holds cells table current label s.env hf
 
@@ -46,10 +46,10 @@ theorem graph_backward (cells : Tracked Γ) (table : ContextTable Γ budget)
     {residual : CompiledEdge budget Γ E}
     (step : (compiledSystem cells table source).toLTS.Tr r residual r') :
     ∃ t, source.toLTS.Tr s residual.origin t ∧ StateRel table t r' := by
-  rcases related with ⟨current, he, hf⟩
+  rcases related with ⟨current, he, hf, active⟩
   rcases (source_step_iff (compiledSystem cells table source) r r' residual).mp step with
     ⟨member, enabled, updated⟩
-  obtain ⟨chosen, edge, sourceMember, _, rfl⟩ :=
+  obtain ⟨chosen, edge, _, sourceMember, _, rfl⟩ :=
     (mem_emitEdges_iff cells table source residual).mp member
   let label := source.edgeSemantics.symbolicLabel edge
   change Eval.eval r.env
@@ -61,7 +61,7 @@ theorem graph_backward (cells : Tracked Γ) (table : ContextTable Γ budget)
   let t : Config Unit Γ := ⟨(), label.update.eval s.env⟩
   refine ⟨t, ?_, ?_⟩
   · exact (source_step_iff source s t edge).mpr ⟨sourceMember, enabled, rfl⟩
-  · refine ⟨nextContext cells table current label, ?_, nextContext_holds cells table current label s.env hf⟩
+  · refine ⟨nextContext cells table current label, ?_, nextContext_holds cells table current label s.env hf, (chooseTarget table _).property.1⟩
     change (compileLabel (table.get current) current (nextContext cells table current label) label).update.eval r.env = r'.env at updated
     rw [he, compileLabel_update _ _ _ _ _ _ hf] at updated
     exact updated.symm

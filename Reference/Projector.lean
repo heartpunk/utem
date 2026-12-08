@@ -96,7 +96,7 @@ theorem project_correct (budget : Nat) (cells : Tracked Γ)
   constructor
   · intro input _allowed
     apply ViewRel.active
-    refine ⟨entryIndex budget, ?_, ?_⟩
+    refine ⟨entryIndex budget, ?_, ?_, table.active_entry⟩
     · exact taggedEntry_eval budget (sourceEntry code) input
     · rw [buildContexts_entry]
       exact seed_correct (sourceEntry code) cells input

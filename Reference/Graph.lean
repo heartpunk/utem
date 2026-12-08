@@ -51,7 +51,7 @@ fields. Pointer-DAG traversal cost is documented at `specialize`; optimizing
 that cost is explicitly deferred. -/
 def emitEdges (cells : Tracked Γ) (table : ContextTable Γ budget)
     (source : Sketch.System Γ E) : List (CompiledEdge budget Γ E) :=
-  (List.finRange (budget + 2)).flatMap fun current =>
+  table.activeIndices.flatMap fun current =>
     ((source.transAt ()).filter fun edge =>
       keepEdge (table.get current) (source.edgeSemantics.symbolicLabel edge)).map
         (makeEdge cells table source current)
@@ -69,11 +69,16 @@ def compiledSystem (cells : Tracked Γ) (table : ContextTable Γ budget)
 theorem mem_emitEdges_iff (cells : Tracked Γ) (table : ContextTable Γ budget)
     (source : Sketch.System Γ E) (residual : CompiledEdge budget Γ E) :
     residual ∈ emitEdges cells table source ↔
-      ∃ current edge, edge ∈ source.transAt () ∧
+      ∃ current edge, table.Active current ∧ edge ∈ source.transAt () ∧
         keepEdge (table.get current) (source.edgeSemantics.symbolicLabel edge) = true ∧
         makeEdge cells table source current edge = residual := by
-  simp only [emitEdges, List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_finRange,
-    true_and, and_assoc]
+  simp only [emitEdges, List.mem_flatMap, List.mem_map, List.mem_filter, ContextTable.mem_activeIndices,
+    and_assoc]
+  constructor
+  · rintro ⟨current, active, edge, member, keep, eq⟩
+    exact ⟨current, edge, active, member, keep, eq⟩
+  · rintro ⟨current, edge, active, member, keep, eq⟩
+    exact ⟨current, active, edge, member, keep, eq⟩
 
 theorem compileLabel_guard (facts : Facts Γ) (current target actual : Index budget)
     (label : SymbolicLabel Γ) (ρ : Env Γ) :
@@ -104,11 +109,11 @@ def eraseConfig (r : Config Unit (ResidualCtx budget Γ)) : Config Unit Γ :=
 
 def StateRel (table : ContextTable Γ budget)
     (s : Config Unit Γ) (r : Config Unit (ResidualCtx budget Γ)) : Prop :=
-  ∃ current, r.env = tagged current s.env ∧ Holds (table.get current) s.env
+  ∃ current, r.env = tagged current s.env ∧ Holds (table.get current) s.env ∧ table.Active current
 
 theorem StateRel.erase {table : ContextTable Γ budget} {s r}
     (h : StateRel table s r) : eraseConfig r = s := by
-  rcases h with ⟨current, he, _⟩
+  rcases h with ⟨current, he, _, _⟩
   cases s with
   | mk control env =>
     cases control

@@ -7,7 +7,6 @@ public import FirstFutamura
 
 namespace Futamura.Reference
 open Ayxg.QfAbv Ayxg.LTS.QfAbv
-variable [FPInterpretation]
 
 abbrev Index (budget : Nat) := Fin (budget + 2)
 def fallbackIndex (budget : Nat) : Index budget := ⟨0, by omega⟩
@@ -18,6 +17,33 @@ The remaining slots bound context discovery, independently of code or dynamic in
 structure ContextTable (Γ : Ctx) (budget : Nat) where
   get : Index budget → Facts Γ
   fallback : get (fallbackIndex budget) = []
+  discovered : Nat
+  discovered_le : discovered ≤ budget
+
+def ContextTable.Active (table : ContextTable Γ budget) (i : Index budget) : Prop :=
+  i.val < table.discovered + 2
+
+/-- Fallback, entry, and the discovered contexts, in tag order. -/
+def ContextTable.activeIndices (table : ContextTable Γ budget) : List (Index budget) :=
+  (List.finRange (table.discovered + 2)).map
+    (Fin.castLE (Nat.add_le_add_right table.discovered_le 2))
+
+theorem ContextTable.mem_activeIndices (table : ContextTable Γ budget) (i : Index budget) :
+    i ∈ table.activeIndices ↔ table.Active i := by
+  constructor
+  · intro h
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp h
+    exact j.isLt
+  · intro h
+    exact List.mem_map.mpr ⟨⟨i.val, h⟩, by simp, Fin.ext rfl⟩
+
+theorem ContextTable.active_fallback (table : ContextTable Γ budget) :
+    table.Active (fallbackIndex budget) := by simp [ContextTable.Active, fallbackIndex]
+
+theorem ContextTable.active_entry (table : ContextTable Γ budget) :
+    table.Active (entryIndex budget) := by simp [ContextTable.Active, entryIndex]
+
+variable [FPInterpretation]
 
 /-- A deliberately simple bounded worklist: each round adds one unseen context.
 Final graph emission decides all targets from the completed immutable table.
@@ -45,7 +71,9 @@ def buildContexts (budget : Nat) (cells : Tracked Γ) (source : Sketch.System Γ
   { get := fun i =>
       if i.val = 0 then [] else if i.val = 1 then initial else
         (extra[i.val - 2]?).getD []
-    fallback := by simp [fallbackIndex] }
+    fallback := by simp [fallbackIndex]
+    discovered := min extra.length budget
+    discovered_le := Nat.min_le_right _ _ }
 
 theorem buildContexts_entry (budget : Nat) (cells : Tracked Γ)
     (source : Sketch.System Γ E) (entry : StateUpdate Γinput Γ) :
@@ -54,21 +82,25 @@ theorem buildContexts_entry (budget : Nat) (cells : Tracked Γ)
 
 /-- Search returns its equality proof; no table correctness assumption is postulated. -/
 def findContext (table : ContextTable Γ budget) (wanted : Facts Γ) :
-    List (Index budget) → Option { i : Index budget // table.get i = wanted }
+    (indices : List (Index budget)) →
+      Option { i : Index budget // i ∈ indices ∧ table.get i = wanted }
   | [] => none
   | i :: rest =>
-    if h : table.get i = wanted then some ⟨i, h⟩ else findContext table wanted rest
+    if h : table.get i = wanted then some ⟨i, List.mem_cons_self, h⟩ else
+      (findContext table wanted rest).map fun hit =>
+        ⟨hit.val, List.mem_cons_of_mem _ hit.property.1, hit.property.2⟩
 
 def chooseTarget (table : ContextTable Γ budget) (wanted : Facts Γ) :
-    { i : Index budget // table.get i = wanted ∨ table.get i = [] } :=
-  match findContext table wanted (List.finRange (budget + 2)) with
-  | some found => ⟨found.val, Or.inl found.property⟩
-  | none => ⟨fallbackIndex budget, Or.inr table.fallback⟩
+    { i : Index budget // table.Active i ∧ (table.get i = wanted ∨ table.get i = []) } :=
+  match findContext table wanted table.activeIndices with
+  | some found => ⟨found.val, (table.mem_activeIndices _).mp found.property.1,
+      Or.inl found.property.2⟩
+  | none => ⟨fallbackIndex budget, table.active_fallback, Or.inr table.fallback⟩
 
 theorem chooseTarget_consistent (table : ContextTable Γ budget) (wanted : Facts Γ)
     (ρ : Env Γ) (h : Holds wanted ρ) : Holds (table.get (chooseTarget table wanted).val) ρ := by
-  rcases (chooseTarget table wanted).property with exact | empty
+  rcases (chooseTarget table wanted).property.2 with exact | empty
   · rw [exact]; exact h
-  · rw [empty]; exact holds_nil _
+  · rw [empty]; exact holds_nil ρ
 
 end Futamura.Reference

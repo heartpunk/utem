@@ -71,19 +71,10 @@ The original full-sketch check is also retained in
 also passed. Its proof scope, accepted performance limitations and completed
 review reports are in the [implementation guide](docs/reference-implementation.md).
 
+### Native WRUH CAR input
 
-## Native WRUH DAG-CBOR ingestion
-
-utem_ingest.native_car reads the wruh-fresh-bundle-dag-cbor-v1 CAR format.
-It indexes CAR blocks by offset, decodes linked controls and selected AYXG shard
-payloads, and delegates ayxg-cbor-v1 payloads to AYXG's canonical
-decode_document API. The indexed expression DAG, node IDs, roots, and links are
-kept intact when filtering sites or edges. Unmodeled site records and their
-identity remain explicit. The reader rejects legacy JSON and UnixFS payloads.
-
-Read a slice with read_bundle_slice(path, region=(start, end), site_ids=...,
-edge_ids=...); defaults cap a selection at eight shards and 64 MiB of AYXG
-payloads. The fixture is one producer-generated native AYXG shard. Run
-./scripts/test_native_car after installing tests/requirements-native-car.txt
-and checking out AYXG at 0d9d06fc53ddc1e15a1329038d4845779fc3378a; CI checks out
-that exact codec revision.
+Import `Reference.NativeCar` and call
+`Futamura.Reference.NativeCar.foldSelected` with a CAR path, a predicate on
+shard ranges, and a callback. Each callback receives the shard's range and
+image identity, typed expression roots, instruction outcomes, and explicit
+unmodeled sites. The reader uses AYXG's native Lean codec and streams shards.

@@ -189,3 +189,32 @@ lean_module(
         "//Reference:Specialize",
     ],
 )
+
+lean_module(
+    name = "NativeShard",
+    src = "NativeShard.lean",
+    module_name = "Reference.NativeShard",
+    package_name = "utemReborn",
+    worker = True,
+    external = True,
+    transitive_imports = True,
+    visibility = ["//visibility:public"],
+    deps = [
+        "@ayxg//Ayxg/LTS/QfAbv:SymbolicTransition",
+        "@ayxg//Ayxg/Storage:CborArtifact",
+    ],
+)
+
+lean_module(
+    name = "NativeCar",
+    src = "NativeCar.lean",
+    module_name = "Reference.NativeCar",
+    package_name = "utemReborn",
+    worker = True,
+    external = True,
+    transitive_imports = True,
+    visibility = ["//visibility:public"],
+    deps = [":NativeShard"],
+)
+
+exports_files(["NativeCarTest.lean"], visibility = ["//:__pkg__"])

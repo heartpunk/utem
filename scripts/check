@@ -2,4 +2,4 @@
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
-exec bazel test --strategy=RunfilesTree=local --test_output=errors //... "$@"
+exec ifrl-bazel test --nobuild_tests_only //... "$@"

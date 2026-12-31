@@ -10,13 +10,15 @@
     nixpkgs.follows = "ifrl/nixpkgs";
   };
 
-  outputs = { nixpkgs, ayxg, ... }: {
+  outputs = { nixpkgs, ifrl, ayxg, ... }: {
     devShells = nixpkgs.lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ]
       (system: let pkgs = nixpkgs.legacyPackages.${system}; in {
         default = pkgs.mkShell {
           # Reuse AYXG's matching Lean toolchain and build tools.
           inputsFrom = [ ayxg.devShells.${system}.ci ];
-          packages = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.bubblewrap ];
+          packages = [
+            (import (ifrl.outPath + "/nix/bazel-ci.nix") { inherit pkgs; })
+          ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.bubblewrap ];
         };
       });
   };

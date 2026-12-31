@@ -2,6 +2,7 @@
 
 load("@ifrl//bazel/lean:defs.bzl", "lean_module")
 load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
+load(":native_car.bzl", "AYXG_ROOT")
 
 lean_module(
     name = "FirstFutamura",
@@ -92,14 +93,13 @@ lean_check_test(
     deps = [":" + root for root in _PROJECTOR_ROOTS],
 )
 
-_AYXG_ROOT = "../" + Label("@ayxg//native/car:lean_runtime").repo_name + "/"
 _UTEM_ROOT = ("../" + repo_name() + "/") if repo_name() else ""
 
 lean_check_test(
     name = "native_car_test",
     check_args = select({
-        "@platforms//os:osx": ["--load-dynlib=" + _AYXG_ROOT + "native/car/liblean_runtime.dylib"],
-        "//conditions:default": ["--load-dynlib=" + _AYXG_ROOT + "native/car/liblean_runtime.so"],
+        "@platforms//os:osx": ["--load-dynlib=" + AYXG_ROOT + "native/car/liblean_runtime.dylib"],
+        "//conditions:default": ["--load-dynlib=" + AYXG_ROOT + "native/car/liblean_runtime.so"],
     }) + ["--run", _UTEM_ROOT + "Reference/NativeCarTest.lean"],
     data = ["//Reference:NativeCarTest.lean", "@ayxg//native/car:lean_runtime"],
     deps = ["//Reference:NativeCar"],

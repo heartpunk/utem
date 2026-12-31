@@ -9,7 +9,7 @@ bazel_dep(name = "wruh", version = "0.1.0")
 
 git_override(
     module_name = "ifrl",
-    commit = "6bf398e37aa0c082fe7a981fe1a1419564ef4c15",
+    commit = "5f67049576962b25e664515a1b1db4b8dc6eeb24",
     remote = "https://github.com/heartpunk/ifrl.git",
 )
 
